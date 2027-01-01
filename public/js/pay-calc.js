@@ -61,6 +61,22 @@
   /** Last day of the pay period that starts on `start` (13 days later). */
   const periodEnd = (start) => addDays(start, PERIOD_DAYS - 1);
 
+  // Payday is the Thursday right after the pay period ends (it ends on a Saturday, so 5 days later).
+  const PAYDAY_DAYS_AFTER_END = 5;
+  /** The day the check for the pay period starting on `start` is paid. */
+  const payday = (start) => addDays(periodEnd(start), PAYDAY_DAYS_AFTER_END);
+
+  /** Start dates of the pay periods whose checks are paid in month `key`. */
+  function startsPaidIn(key, anchor) {
+    const out = [];
+    if (!isDate(anchor) || !/^\d{4}-\d{2}$/.test(key)) return out;
+    // Begin a little before the month so a pay period that ends late last month (paid early this month) is seen.
+    for (let s = periodStartFor(addDays(key + '-01', -(PERIOD_DAYS + PAYDAY_DAYS_AFTER_END)), anchor); payday(s).slice(0, 7) <= key; s = addDays(s, PERIOD_DAYS)) {
+      if (payday(s).slice(0, 7) === key) out.push(s);
+    }
+    return out;
+  }
+
   /**
    * One pay period, which is one paycheck.
    *   settings: { regRate, otRate, deductionMode ('percent' | 'amount'), deductionPercent, deductionAmount (per check) }
@@ -177,7 +193,8 @@
   }
 
   /**
-   * A month's total: everything paid for the pay periods that end in it (paychecks plus any bonus check).
+   * A month's total: everything paid in it, counting each check in the month of its payday
+   * (the paychecks, plus the bonus check on the pay period that includes a 1st).
    * `periods` maps start date → period; `months` maps 'YYYY-MM' → { gp, av }; `settings.anchor` lines up the pay periods.
    */
   function monthTotals(settings, periods, months, key) {
@@ -185,9 +202,7 @@
     const anchor = isDate(settings.anchor) ? settings.anchor : '';
     const t = { starts: [], count: 0, hours: 0, paychecksGross: 0, bonuses: 0, gross: 0, deductions: 0, takeHome: 0 };
     if (!anchor || !/^\d{4}-\d{2}$/.test(key)) return t;
-    // The earliest pay period ending in this month is the one holding its 1st.
-    for (let s = periodStartFor(key + '-01', anchor); periodEnd(s).slice(0, 7) <= key; s = addDays(s, PERIOD_DAYS)) {
-      if (periodEnd(s).slice(0, 7) !== key) continue;
+    startsPaidIn(key, anchor).forEach((s) => {
       const c = checkSummary(settings, (periods || {})[s], months, s);
       t.starts.push(s);
       t.hours += c.pay.hours.total;
@@ -196,21 +211,16 @@
       t.gross += c.gross;
       t.deductions += c.deductions;
       t.takeHome += c.takeHome;
-    }
+    });
     t.count = t.starts.length;
     return t;
   }
 
   // ---------- My why plan ----------
 
-  /** Start dates of the pay periods that end in month `key` (one paycheck each). */
+  /** Start dates of the pay periods whose checks are paid in month `key` (one paycheck each). */
   function paychecksInMonth(key, anchor) {
-    const out = [];
-    if (!isDate(anchor) || !/^\d{4}-\d{2}$/.test(key)) return out;
-    for (let s = periodStartFor(key + '-01', anchor); periodEnd(s).slice(0, 7) <= key; s = addDays(s, PERIOD_DAYS)) {
-      if (periodEnd(s).slice(0, 7) === key) out.push(s);
-    }
-    return out;
+    return startsPaidIn(key, anchor);
   }
 
   /** GP entered day by day that falls in month `key`, across all pay periods. */
@@ -231,7 +241,7 @@
   /**
    * What a month of the plan makes.
    *   plan: { regHours, otHours (both per paycheck), gp (for the month), av (Accessory & VMP profit for the month) }
-   * Money in month `key`: hourly and overtime on each paycheck ending in it, commission (6% of the month's GP),
+   * Money in month `key`: hourly and overtime on each paycheck paid in it, commission (6% of the month's GP),
    * and the month's bonuses (each month's bonus check lands early the next month, so a steady month gets one).
    * Taxes: the percentage from settings on everything, or the dollar amount per paycheck.
    */
@@ -289,8 +299,8 @@
   }
 
   return {
-    PERIOD_DAYS, COMMISSION_RATE, VOLUME_TIERS, AV_TIERS, AV_TIERS_PART_TIME,
-    parseAmount, isDate, addDays, periodStartFor, periodEnd, periodSummary, tier, monthlyBonuses,
+    PERIOD_DAYS, PAYDAY_DAYS_AFTER_END, COMMISSION_RATE, VOLUME_TIERS, AV_TIERS, AV_TIERS_PART_TIME,
+    parseAmount, isDate, addDays, periodStartFor, periodEnd, payday, periodSummary, tier, monthlyBonuses,
     bonusMonthPaidIn, bonusPayPeriodFor, checkSummary, monthTotals,
     paychecksInMonth, gpInMonth, planMonth, gpForGoal, savingsPlan,
   };

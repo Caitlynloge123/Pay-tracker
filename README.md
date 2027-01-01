@@ -15,9 +15,11 @@ each paid on the whole amount:
 - Volume: 1% at $15,000, 3% at $20,000, 3.5% at $25,000, 4% at $30,000 of monthly GP
 - Accessory & VMP: 5% above $5,100, 10% above $6,100, 15% above $7,100 (part-time: 15% above $3,600)
 
+Each check is paid on the Thursday after its pay period ends, and counts in the month it's paid
+(so the Nov 22 – Dec 5 check is paid Dec 10; April 2027 is the next month with 3 checks).
 Each paycheck is hourly + commission. A month's bonuses are paid as a bonus check in the pay period
 that includes the 1st of the next month (Nov 22 – Dec 5 pays November's bonuses). The month total is
-everything paid for the pay periods ending that month.
+everything paid that month (by payday).
 
 Hourly rate, overtime rate, taxes, part-time, the pay period start date and "Clear this pay period"
 live in My settings (the gear icon).
