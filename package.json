@@ -1,0 +1,9 @@
+{
+  "name": "commission-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Commission tracker: Monthly Pay Tracker and My Why / My Goals pages.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

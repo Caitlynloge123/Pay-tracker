@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track My Income · Commission Tracker</title>
+  <meta name="description" content="Track the hours you work, your commission and bonus, and what you actually take home each month.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="has-minibar">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site">
+    <div class="wrap site-inner">
+      <a class="brand" href="#income">Commission Tracker</a>
+      <nav class="pages" aria-label="Pages">
+        <a href="#income" data-view-link="income" aria-current="page">Track My Income</a>
+        <a href="#my-why" data-view-link="my-why">My Why Plan</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <div id="view-income" class="view">
+    <div class="page-head with-tools">
+      <div>
+        <h1>Track My Income</h1>
+        <p class="lede">How much money am I making?</p>
+      </div>
+      <button type="button" class="icon-btn" id="settings-btn" aria-label="My settings" aria-haspopup="dialog" aria-controls="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span class="dot" id="settings-dot" hidden></span>
+      </button>
+    </div>
+
+    <div class="month-bar" aria-label="Pay period">
+      <button type="button" class="icon-btn plain" id="prev-period" aria-label="Previous pay period">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <div class="period-label"><h2 id="period-label" aria-live="polite"></h2><span class="period-tag" id="period-tag"></span></div>
+      <button type="button" class="icon-btn plain" id="next-period" aria-label="Next pay period">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <div class="layout">
+      <!-- Hours actually worked, logged as you go -->
+      <section class="card area-hours" aria-labelledby="h-hours">
+        <h2 id="h-hours">Hours this pay period</h2>
+        <p class="readout rate-readout" id="rate-readout"></p>
+        <div class="fields">
+          <div class="field">
+            <label for="reg">Regular hours</label>
+            <div class="affix"><input id="reg" data-period="reg" inputmode="decimal" autocomplete="off" placeholder="0"><span>hrs</span></div>
+          </div>
+          <div class="field">
+            <label for="ot">Overtime hours</label>
+            <div class="affix"><input id="ot" data-period="ot" inputmode="decimal" autocomplete="off" placeholder="0"><span>hrs</span></div>
+          </div>
+        </div>
+        <dl class="results period-pay">
+          <div class="stat"><dt>Regular pay</dt><dd data-out="regular"></dd></div>
+          <div class="stat"><dt>Overtime pay</dt><dd data-out="overtime"></dd></div>
+        </dl>
+      </section>
+
+      <!-- Commission: 6% of this pay period's GP -->
+      <section class="card area-commission" aria-labelledby="h-comm">
+        <h2 id="h-comm">Commission this pay period</h2>
+        <div class="fields">
+          <div class="field wide">
+            <span class="field-label" id="gp-days-label">GP each day</span>
+            <div class="gp-days" id="gp-days" role="group" aria-labelledby="gp-days-label"></div>
+            <p class="gp-total">GP this pay period: <b data-out="gp"></b></p>
+            <p class="goal-text" id="gp-goal-line"></p>
+          </div>
+          <div class="field">
+            <label for="other">Other income <small>(optional)</small></label>
+            <div class="affix"><span>$</span><input id="other" data-period="other" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>
+          </div>
+        </div>
+        <dl class="results period-pay">
+          <div class="stat key"><dt>Commission <small>6% of GP</small></dt><dd data-out="commission"></dd></div>
+        </dl>
+      </section>
+
+      <!-- Monthly bonuses from total GP and Accessory & VMP profit -->
+      <section class="card area-bonus" aria-labelledby="h-bonus">
+        <h2 id="h-bonus">Monthly bonuses</h2>
+        <p class="readout" id="bonus-month"></p>
+        <div class="fields">
+          <div class="field">
+            <label for="mgp">Monthly GP</label>
+            <div class="affix"><span>$</span><input id="mgp" data-month="gp" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>
+          </div>
+          <div class="field">
+            <label for="mav">Accessory &amp; VMP profit</label>
+            <div class="affix"><span>$</span><input id="mav" data-month="av" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>
+          </div>
+        </div>
+        <div class="tiers" id="tiers"></div>
+      </section>
+
+      <!-- Progress on this month's plan from My Why Plan -->
+      <section class="card area-whyprog" aria-labelledby="h-whyprog" id="whyprog">
+        <div class="card-head">
+          <h2 id="h-whyprog">My why this month</h2>
+          <a class="link-btn strong" href="#my-why">Edit my plan</a>
+        </div>
+        <p class="readout" id="whyprog-note"></p>
+        <div class="prog" id="whyprog-rows"></div>
+      </section>
+
+      <!-- Month summary (sticky on wide screens) -->
+      <aside class="card area-summary" id="summary" aria-labelledby="h-summary">
+        <h2 id="h-summary">This paycheck</h2>
+        <p class="summary-month" id="summary-month"></p>
+        <div class="takehome">
+          <span>Take-home</span>
+          <b id="th-big" aria-live="polite"></b>
+          <small id="th-note"></small>
+        </div>
+        <table class="stub" id="month-table"></table>
+        <div class="warnings" id="warnings"></div>
+        <div class="send">
+          <h3 id="month-title"></h3>
+          <table class="stub month-sum" id="month-sum"></table>
+        </div>
+      </aside>
+    </div>
+
+      <a class="minibar" href="#summary" id="minibar"><span id="mini-label">This paycheck</span><b id="mini-th"></b></a>
+    </div>
+
+    <!-- My Why Plan -->
+    <div id="view-why" class="view" hidden>
+      <div class="page-head">
+        <h1>My Why Plan</h1>
+        <p class="lede">What am I working toward, and what does it take?</p>
+      </div>
+
+      <div class="why-stack">
+        <!-- 1. My why -->
+        <section class="card" aria-labelledby="h-why">
+          <h2 id="h-why">My why</h2>
+          <p class="why-sentence" id="why-sentence"></p>
+          <fieldset class="why-picks">
+            <legend class="sr-only">Pick your why</legend>
+            <div class="chips" id="why-chips"></div>
+          </fieldset>
+          <div class="field" id="why-custom-field" hidden>
+            <label for="why-custom">My why is…</label>
+            <input id="why-custom" data-why="custom" maxlength="80" autocomplete="off" placeholder="type your own">
+          </div>
+          <div class="fields why-fields">
+            <div class="field">
+              <label for="why-amount">What it costs</label>
+              <div class="affix"><span>$</span><input id="why-amount" data-why="amount" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+            </div>
+            <div class="field">
+              <label for="why-saved">Already saved</label>
+              <div class="affix"><span>$</span><input id="why-saved" data-why="saved" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+            </div>
+            <div class="field">
+              <label for="why-months">Reach it in</label>
+              <div class="affix"><input id="why-months" data-why="months" inputmode="numeric" autocomplete="off" placeholder="12"><span>months</span></div>
+            </div>
+            <div class="field">
+              <label for="why-bills">My monthly bills</label>
+              <div class="affix"><span>$</span><input id="why-bills" data-why="bills" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+            </div>
+          </div>
+          <dl class="results why-results" id="why-results"></dl>
+          <div class="checks-ahead" id="checks-ahead"></div>
+        </section>
+
+        <!-- 2. The goal for the month -->
+        <section class="card" aria-labelledby="h-plan">
+          <div class="card-head">
+            <h2 id="h-plan">My goal for the month</h2>
+            <div class="month-bar small" aria-label="Plan month">
+              <button type="button" class="icon-btn plain" id="plan-prev" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <b id="plan-month"></b>
+              <button type="button" class="icon-btn plain" id="plan-next" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+          <p class="readout" id="plan-checks"></p>
+          <div class="field goal-field">
+            <label for="plan-goal">Take-home I want this month <span class="badge" id="goal-badge"></span></label>
+            <div class="affix"><span>$</span><input id="plan-goal" data-plan="goal" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+            <p class="hint" id="goal-hint"></p>
+          </div>
+          <div class="plan-rows" id="plan-rows"></div>
+          <div class="plan-total" id="plan-total"></div>
+          <div class="field workdays">
+            <label for="plan-days">Days I work this month</label>
+            <div class="affix"><input id="plan-days" data-plan="workDays" inputmode="numeric" autocomplete="off"><span>days</span></div>
+            <p class="goal-text" id="plan-daily"></p>
+          </div>
+          <p class="hint" id="plan-rates"></p>
+        </section>
+
+        <!-- 3. Progress toward the why -->
+        <section class="card" aria-labelledby="h-progress">
+          <h2 id="h-progress">My progress</h2>
+          <fieldset class="why-picks">
+            <legend class="field-label">Show it as</legend>
+            <div class="chips" id="chart-chips"></div>
+          </fieldset>
+          <div class="progress-view">
+            <div class="fill-art" id="fill-art"></div>
+            <div class="progress-stats" id="progress-stats"></div>
+          </div>
+          <h3>Saved each month</h3>
+          <div class="save-months" id="save-months"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- My settings: opened from the gear icon -->
+    <div class="sheet" id="settings" hidden>
+      <div class="sheet-backdrop" data-close-settings></div>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="h-settings">
+        <div class="sheet-head">
+          <h2 id="h-settings">My settings</h2>
+          <button type="button" class="icon-btn plain" data-close-settings aria-label="Close settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="sheet-body">
+          <div class="fields two">
+            <div class="field">
+              <label for="regRate">Hourly rate</label>
+              <div class="affix"><span>$</span><input id="regRate" data-setting="regRate" inputmode="decimal" autocomplete="off" placeholder="0.00"><span>/hr</span></div>
+            </div>
+            <div class="field">
+              <label for="otRate">Overtime rate</label>
+              <div class="affix"><span>$</span><input id="otRate" data-setting="otRate" inputmode="decimal" autocomplete="off" placeholder="0.00"><span>/hr</span></div>
+            </div>
+          </div>
+
+          <h3>Taxes &amp; deductions</h3>
+          <fieldset class="seg">
+            <legend class="sr-only">Enter as</legend>
+            <div class="seg-opts">
+              <label><input type="radio" name="deductionMode" value="percent" data-setting="deductionMode"><span>Percentage</span></label>
+              <label><input type="radio" name="deductionMode" value="amount" data-setting="deductionMode"><span>Dollar amount</span></label>
+            </div>
+          </fieldset>
+          <div class="fields">
+            <div class="field" data-show-when="deductionMode=percent">
+              <label for="deductionPercent" class="sr-only">Percent taken out</label>
+              <div class="affix"><input id="deductionPercent" data-setting="deductionPercent" inputmode="decimal" autocomplete="off" placeholder="0"><span>% taken out</span></div>
+            </div>
+            <div class="field" data-show-when="deductionMode=amount">
+              <label for="deductionAmount" class="sr-only">Dollars taken out per paycheck</label>
+              <div class="affix"><span>$</span><input id="deductionAmount" data-setting="deductionAmount" inputmode="decimal" autocomplete="off" placeholder="0.00"><span>per check</span></div>
+            </div>
+          </div>
+          <h3>Accessory &amp; VMP bonus</h3>
+          <label class="check-row"><input type="checkbox" id="partTime" data-setting="partTime"><span>I’m part-time <small>15% once above $3,600</small></span></label>
+
+          <h3>Pay period</h3>
+          <div class="field">
+            <label for="anchor">A pay period starts on</label>
+            <input type="date" id="anchor" data-setting="anchor">
+            <p class="hint">Bi-weekly: every 2 weeks from this date.</p>
+          </div>
+
+          <h3>Clear this pay period</h3>
+          <p class="hint" id="clear-desc"></p>
+          <button type="button" class="btn ghost danger" id="clear">Clear this pay period</button>
+          <div class="confirm" id="clear-confirm" hidden>
+            <p id="clear-q"></p>
+            <div class="confirm-btns">
+              <button type="button" class="btn danger" id="clear-yes">Yes, clear it</button>
+              <button type="button" class="btn ghost" id="clear-no">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-foot"><button type="button" class="btn" data-close-settings>Done</button></div>
+      </div>
+    </div>
+
+    <footer class="page-foot">
+      <p>Your numbers are saved in this browser on this device. <span id="saved-note"></span></p>
+    </footer>
+  </main>
+
+
+  <script src="js/pay-calc.js"></script>
+  <script src="js/pay-tracker.js"></script>
+  <script src="js/why-plan.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
