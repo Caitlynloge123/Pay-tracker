@@ -152,7 +152,7 @@
   const monthName = (key) => new Date(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const shortMonth = (key) => new Date(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
   const asDate = (d) => new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));
-  const shortDay = (d) => asDate(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const payDay = (start) => asDate(PayCalc.payday(start)).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const setIfIdle = (el, v) => { if (document.activeElement !== el) el.value = v; };
 
@@ -189,7 +189,7 @@
       const k = addMonths(todayKey(), i);
       const checks = PayCalc.paychecksInMonth(k, anchor);
       const prev = monthName(addMonths(k, -1)).split(' ')[0];
-      return `<li><b>${monthName(k).split(' ')[0]}</b> <span>${checks.length} paychecks + ${prev}’s bonus check</span>${checks.length === 3 ? ' <span class="tag">3-check month</span>' : ''}</li>`;
+      return `<li><b>${monthName(k).split(' ')[0]}</b> <span>${checks.length} paychecks (${checks.map(payDay).join(', ')}) + ${prev}’s bonus check</span>${checks.length === 3 ? ' <span class="tag">3-check month</span>' : ''}</li>`;
     }).join('');
     $('checks-ahead').innerHTML = `<p class="field-label">Your checks coming up</p><ul>${rows}</ul>`;
   }
@@ -204,7 +204,7 @@
     const prev = monthName(addMonths(planKey, -1)).split(' ')[0];
     $('plan-month').textContent = monthName(planKey);
     $('plan-checks').textContent = checks.length
-      ? `${checks.length} paychecks (${checks.map((c) => `${shortDay(c)} – ${shortDay(PayCalc.periodEnd(c))}`).join(', ')}) plus ${prev}’s bonus check on the first one.`
+      ? `${checks.length} paychecks, paid ${checks.map(payDay).join(', ')} (Thursdays), plus ${prev}’s bonus check on ${payDay(PayCalc.bonusPayPeriodFor(addMonths(planKey, -1), anchor))}.`
       : '';
 
     // Goal: automatic from My why, or typed over.

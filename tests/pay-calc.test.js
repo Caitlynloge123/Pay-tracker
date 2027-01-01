@@ -130,12 +130,12 @@ test('with taxes as dollars per check, the bonus check has nothing taken out', (
   near(c.takeHome, 1600 - 300 + 150);
 });
 
-test('a month total is everything paid for the pay periods that end in it', () => {
+test('a month total is everything paid in it, by payday', () => {
   const s = { ...settings, anchor: ANCHOR };
   const periods = {
-    '2026-11-22': { reg: '40' },             // ends Dec 5, and carries November's bonuses
-    '2026-12-06': { reg: '80', ot: '5' },    // ends Dec 19
-    '2026-12-20': { reg: '80' },             // ends Jan 2 → January
+    '2026-11-22': { reg: '40' },             // paid Dec 10, and carries November's bonuses
+    '2026-12-06': { reg: '80', ot: '5' },    // paid Dec 24
+    '2026-12-20': { reg: '80' },             // paid Jan 7 → January
   };
   const months = { '2026-11': { gp: '22500', av: '6500' }, '2026-12': { gp: '30000' } };
   const dec = PayCalc.monthTotals(s, periods, months, '2026-12');
@@ -165,10 +165,18 @@ test('parseAmount reads money the way people type it', () => {
 // ---------- My why plan ----------
 const planSettings = { ...settings, anchor: ANCHOR };
 
-test('counts the paychecks that land in each month', () => {
-  assert.deepEqual(PayCalc.paychecksInMonth('2026-12', ANCHOR), ['2026-11-22', '2026-12-06']);
-  assert.deepEqual(PayCalc.paychecksInMonth('2027-01', ANCHOR), ['2026-12-20', '2027-01-03', '2027-01-17']);
+test('payday is the Thursday after the pay period ends', () => {
+  assert.equal(PayCalc.payday('2026-12-06'), '2026-12-24');
+  assert.equal(PayCalc.payday('2026-12-20'), '2027-01-07', 'the pay period with Jan 1 is paid Jan 7');
+  assert.equal(new Date(PayCalc.payday('2026-12-20') + 'T12:00:00Z').getUTCDay(), 4, 'a Thursday');
+});
+
+test('counts the paychecks paid in each month (by payday)', () => {
+  assert.deepEqual(PayCalc.paychecksInMonth('2026-12', ANCHOR), ['2026-11-22', '2026-12-06']); // Dec 10, Dec 24
+  assert.deepEqual(PayCalc.paychecksInMonth('2027-01', ANCHOR), ['2026-12-20', '2027-01-03']); // Jan 7, Jan 21
   assert.equal(PayCalc.paychecksInMonth('2027-02', ANCHOR).length, 2);
+  assert.equal(PayCalc.paychecksInMonth('2027-03', ANCHOR).length, 2);
+  assert.deepEqual(PayCalc.paychecksInMonth('2027-04', ANCHOR).map(PayCalc.payday), ['2027-04-01', '2027-04-15', '2027-04-29'], 'April is the next 3-check month');
 });
 
 test('adds up daily GP by calendar month, even across pay periods', () => {
@@ -181,7 +189,7 @@ test('adds up daily GP by calendar month, even across pay periods', () => {
 });
 
 test('a planned month: hourly per paycheck, commission and bonuses on the month, minus taxes', () => {
-  const m = PayCalc.planMonth(planSettings, { regHours: '80', otHours: '5', gp: '22500', av: '6500' }, '2027-01');
+  const m = PayCalc.planMonth(planSettings, { regHours: '80', otHours: '5', gp: '22500', av: '6500' }, '2027-04');
   assert.equal(m.checks, 3);
   near(m.hourly, 80 * 3 * 20);
   near(m.overtime, 5 * 3 * 30);

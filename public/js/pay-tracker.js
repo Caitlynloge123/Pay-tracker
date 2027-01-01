@@ -95,7 +95,7 @@
 
   const periodData = () => state.periods[viewStart] || blankPeriod();
   const summary = () => PayCalc.periodSummary(state.settings, periodData());
-  const monthKey = () => PayCalc.periodEnd(viewStart).slice(0, 7);
+  const monthKey = () => PayCalc.payday(viewStart).slice(0, 7); // a check counts in the month it's paid
   const bonusKey = () => PayCalc.bonusMonthPaidIn(viewStart) || viewStart.slice(0, 7);
   const monthData = () => state.months[bonusKey()] || blankMonth();
   const check = () => PayCalc.checkSummary(state.settings, periodData(), state.months, viewStart);
@@ -122,6 +122,7 @@
     const yr = end.slice(0, 4);
     return `${shortDay(start)} – ${shortDay(end)}, ${yr}`;
   }
+  const payDay = (start) => asDate(PayCalc.payday(start)).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const monthName = (key) => asDate(key + '-01').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const get = (obj, path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), obj);
   const row = (label, value, cls) => `<tr${cls ? ` class="${cls}"` : ''}><th scope="row">${label}</th><td>${value}</td></tr>`;
@@ -263,7 +264,7 @@
       el.textContent = (FORMATS[el.dataset.fmt] || money)(get(p, el.dataset.out));
     });
     $('period-label').textContent = range(viewStart);
-    $('period-tag').textContent = isCurrent() ? 'Current pay period' : viewStart > currentStart() ? 'Upcoming' : 'Past pay period';
+    $('period-tag').textContent = `${isCurrent() ? 'Current pay period' : viewStart > currentStart() ? 'Upcoming' : 'Past pay period'} · payday ${payDay(viewStart)}`;
     $('next-period').disabled = viewStart > currentStart();
     renderSettings();
     renderBonuses();
@@ -294,7 +295,7 @@
   }
 
   function renderSummary(p) {
-    $('summary-month').textContent = range(viewStart);
+    $('summary-month').textContent = `${range(viewStart)} · paid ${payDay(viewStart)}`;
     $('mini-label').textContent = isCurrent() ? 'This paycheck so far' : `Paycheck, ${shortDay(viewStart)} – ${shortDay(PayCalc.periodEnd(viewStart))}`;
     const c = check();
     $('month-table').innerHTML = [
@@ -315,7 +316,7 @@
     const m = month();
     $('month-title').textContent = `${monthName(monthKey())} total`;
     $('month-sum').innerHTML = [
-      row(`Paychecks <small>${m.count} pay period${m.count === 1 ? '' : 's'} ending in ${monthName(monthKey()).split(' ')[0]}</small>`, money(m.paychecksGross)),
+      row(`Paychecks <small>${m.count} paid in ${monthName(monthKey()).split(' ')[0]}</small>`, money(m.paychecksGross)),
       row('Bonus checks', money(m.bonuses)),
       row('Gross pay', money(m.gross), 'tot'),
       row('Taxes &amp; deductions', minusMoney(m.deductions), 'out'),
@@ -331,8 +332,8 @@
     const payRange = `${shortDay(payStart)} – ${shortDay(PayCalc.periodEnd(payStart))}`;
     $('h-bonus').textContent = `${monthName(key).split(' ')[0]} bonuses`;
     $('bonus-month').textContent = payStart === viewStart
-      ? `Enter ${monthName(key)}’s totals. Paid on this paycheck (${payRange}).`
-      : `Enter ${monthName(key)}’s totals so far. Paid on the ${payRange} paycheck.`;
+      ? `Enter ${monthName(key)}’s totals. Paid with this paycheck on ${payDay(payStart)}.`
+      : `Enter ${monthName(key)}’s totals so far. Paid with the ${payRange} paycheck on ${payDay(payStart)}.`;
     const pct = (r) => `${number(r)}%`;
     const whole = (n) => money(n).replace(/\.00$/, '');
     const tile = (title, amount, t, tiers, what) => {
